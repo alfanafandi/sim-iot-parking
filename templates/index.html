@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Parking Monitor</title>
+
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Bootstrap Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
+    />
+
+    <style>
+      :root {
+        --primary-color: #4361ee;
+        --secondary-color: #3f37c9;
+        --success-color: #4cc9f0; /* Free */
+        --warning-color: #f7b801; /* Reserved */
+        --danger-color: #f72585; /* Occupied */
+        --bg-color: #f8f9fc;
+        --card-bg: #ffffff;
+        --text-color: #2b2d42;
+        --text-muted: #8d99ae;
+        --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
+        --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.06);
+        --radius: 16px;
+      }
+
+      body {
+        font-family: "Outfit", sans-serif;
+        background-color: var(--bg-color);
+        color: var(--text-color);
+        min-height: 100vh;
+      }
+
+      /* Navbar */
+      .navbar {
+        background-color: var(--card-bg);
+        box-shadow: var(--shadow-sm);
+        padding: 1rem 0;
+      }
+      .navbar-brand {
+        font-weight: 700;
+        color: var(--primary-color) !important;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      /* Stats Cards */
+      .stat-card {
+        background: var(--card-bg);
+        border: none;
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        padding: 1.5rem;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+      }
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+      .stat-info h6 {
+        color: var(--text-muted);
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+      }
+      .stat-info h2 {
+        font-weight: 700;
+        margin: 0;
+        color: var(--text-color);
+      }
+
+      /* Tabs */
+      .nav-pills .nav-link {
+        border-radius: 50px;
+        padding: 0.5rem 1.5rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        background-color: transparent;
+        transition: all 0.3s;
+      }
+      .nav-pills .nav-link.active {
+        background-color: var(--primary-color);
+        color: white;
+        box-shadow: 0 4px 12px rgba(67, 97, 238, 0.3);
+      }
+      .nav-pills .nav-link:hover:not(.active) {
+        background-color: rgba(67, 97, 238, 0.1);
+        color: var(--primary-color);
+      }
+
+      /* Parking Grid */
+      .parking-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 24px;
+        padding-bottom: 2rem;
+        margin-top: 1.5rem;
+      }
+
+      /* Slot Card */
+      .slot-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+        padding: 1.25rem;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-height: 180px;
+      }
+
+      .slot-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        transition: background-color 0.3s;
+      }
+
+      .slot-card.slot-free::before {
+        background-color: var(--success-color);
+      }
+      .slot-card.slot-occupied::before {
+        background-color: var(--danger-color);
+      }
+      .slot-card.slot-reserved::before {
+        background-color: var(--warning-color);
+      }
+
+      .slot-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-3px);
+      }
+
+      .slot-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+        margin-bottom: 0.5rem;
+      }
+
+      .slot-id {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--text-color);
+      }
+
+      .icon-status {
+        font-size: 1.5rem;
+      }
+      .slot-free .icon-status {
+        color: var(--success-color);
+      }
+      .slot-occupied .icon-status {
+        color: var(--danger-color);
+      }
+      .slot-reserved .icon-status {
+        color: var(--warning-color);
+      }
+
+      .status-pill {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 4px 12px;
+        border-radius: 20px;
+        margin-bottom: 1rem;
+      }
+
+      .slot-free .status-pill {
+        background-color: rgba(76, 201, 240, 0.1);
+        color: #0096c7;
+      }
+      .slot-occupied .status-pill {
+        background-color: rgba(247, 37, 133, 0.1);
+        color: #d0006f;
+      }
+      .slot-reserved .status-pill {
+        background-color: rgba(247, 184, 1, 0.1);
+        color: #bfa004;
+      }
+
+      /* Action Button */
+      .btn-book {
+        width: 100%;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 0.85rem;
+      }
+
+      .last-update {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar mb-4 sticky-top">
+      <div class="container">
+        <span class="navbar-brand">
+          <i class="bi bi-p-square-fill text-primary"></i>
+          IOT Parking
+        </span>
+        <div class="d-flex gap-3">
+          <a
+            href="/analytics"
+            class="btn btn-outline-primary btn-sm rounded-pill px-3"
+          >
+            <i class="bi bi-graph-up"></i> Analytics
+          </a>
+          <span class="d-flex align-items-center gap-2" id="connection-status">
+            <span class="badge bg-light text-secondary border">
+              Connecting...
+            </span>
+          </span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- Stats -->
+      <div class="row g-4 mb-5">
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="stat-info">
+              <h6>Total Slots</h6>
+              <h2 id="count-total">0</h2>
+            </div>
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+              <i class="bi bi-building"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="stat-info">
+              <h6>Available</h6>
+              <h2 id="count-empty">0</h2>
+            </div>
+            <div class="stat-icon bg-success bg-opacity-10 text-success">
+              <i class="bi bi-check-circle-fill"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="stat-info">
+              <h6>Occupied</h6>
+              <h2 id="count-occupied">0</h2>
+            </div>
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+              <i class="bi bi-car-front-fill"></i>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="stat-card">
+            <div class="stat-info">
+              <h6>Reserved</h6>
+              <h2 id="count-reserved">0</h2>
+            </div>
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning">
+              <i class="bi bi-bookmark-fill"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Content Header & Tabs -->
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h4 class="fw-bold m-0">
+          <i class="bi bi-grid-fill text-primary"></i> Parking Status
+        </h4>
+
+        <!-- Tabs Navigation -->
+        <ul class="nav nav-pills" id="floor-tabs" role="tablist">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+
+      <!-- Tab Content -->
+      <div class="tab-content" id="parking-floors">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+      const socket = io();
+      const floorsContainer = document.getElementById("parking-floors");
+      const floorTabs = document.getElementById("floor-tabs");
+      let parkingData = {};
+      let activeFloor = null;
+
+      // Config
+      const STATUS_EMPTY = 0;
+      const STATUS_OCCUPIED = 1;
+      const STATUS_RESERVED = 2;
+
+      async function fetchInitialState() {
+        try {
+          const response = await fetch("/api/status");
+          parkingData = await response.json();
+          renderLayout();
+          updateStats();
+        } catch (e) {
+          console.error("Fetch error", e);
+        }
+      }
+
+      function getStatusClass(status) {
+        if (status === STATUS_OCCUPIED) return "slot-occupied";
+        if (status === STATUS_RESERVED) return "slot-reserved";
+        return "slot-free";
+      }
+
+      function getStatusText(status) {
+        if (status === STATUS_OCCUPIED) return "Occupied";
+        if (status === STATUS_RESERVED) return "Reserved";
+        return "Available";
+      }
+
+      function getStatusIcon(status) {
+        if (status === STATUS_OCCUPIED) return "bi-car-front-fill";
+        if (status === STATUS_RESERVED) return "bi-bookmark-fill";
+        return "bi-check-lg";
+      }
+
+      async function bookSlot(slotId) {
+        const result = await Swal.fire({
+          title: "Book this slot?",
+          text: `Confirm booking for ${slotId}`,
+          icon: "question",
+          showCancelButton: true,
+          confirmButtonText: "Yes, book it!",
+        });
+
+        if (result.isConfirmed) {
+          try {
+            const res = await fetch(`/api/book/${slotId}`, { method: "POST" });
+            const data = await res.json();
+            if (data.success) {
+              Swal.fire("Success", "Slot booked successfully!", "success");
+            } else {
+              Swal.fire("Error", data.msg, "error");
+            }
+          } catch (e) {
+            Swal.fire("Error", "Network error", "error");
+          }
+        }
+      }
+
+      function createSlotCard(slotId, info) {
+        const status = info.status;
+        const div = document.createElement("div");
+        div.id = `card-${slotId}`;
+        div.className = `slot-card ${getStatusClass(status)}`;
+
+        let actionBtn = "";
+        if (status === STATUS_EMPTY) {
+          actionBtn = `<button onclick="bookSlot('${slotId}')" class="btn btn-sm btn-outline-primary btn-book mt-2">Book Slot</button>`;
+        } else if (status === STATUS_RESERVED) {
+          actionBtn = `<button disabled class="btn btn-sm btn-warning btn-book mt-2 text-white">Reserved</button>`;
+        } else {
+          actionBtn = `<button disabled class="btn btn-sm btn-light btn-book mt-2 text-muted">Unavailable</button>`;
+        }
+
+        div.innerHTML = `
+            <div>
+                <div class="slot-header">
+                  <span class="slot-id">${slotId.split("-")[1]}</span>
+                  <i class="bi ${getStatusIcon(status)} icon-status"></i>
+                </div>
+                <span class="status-pill status-${getStatusText(status).toLowerCase()}">
+                   ${getStatusText(status)}
+                </span>
+                <div class="last-update" title="Last Update">
+                   <i class="bi bi-clock"></i> 
+                   <span class="update-time">${new Date(info.last_updated).toLocaleTimeString()}</span>
+                </div>
+            </div>
+            ${actionBtn}
+        `;
+        return div;
+      }
+
+      function renderLayout() {
+        // Prepare Data Grouping
+        const floors = {};
+        Object.keys(parkingData).forEach((key) => {
+          const data = parkingData[key];
+          const floor = data.floor || "L1";
+          if (!floors[floor]) floors[floor] = [];
+          floors[floor].push(key);
+        });
+
+        const sortedFloors = Object.keys(floors).sort();
+        if (!activeFloor && sortedFloors.length > 0)
+          activeFloor = sortedFloors[0];
+
+        // 1. Render Tabs
+        let tabsHtml = "";
+        sortedFloors.forEach((floorName) => {
+          const isActive = floorName === activeFloor ? "active" : "";
+          tabsHtml += `
+            <li class="nav-item" role="presentation">
+                <button class="nav-link ${isActive}" 
+                        id="tab-${floorName}" 
+                        data-bs-toggle="pill" 
+                        data-bs-target="#content-${floorName}" 
+                        type="button" 
+                        role="tab" 
+                        aria-selected="${isActive === "active"}"
+                        onclick="activeFloor='${floorName}'">
+                    Floor ${floorName}
+                </button>
+            </li>`;
+        });
+        floorTabs.innerHTML = tabsHtml;
+
+        // 2. Render Content Panes
+        let contentHtml = "";
+        floorsContainer.innerHTML = ""; // Clear existing
+
+        sortedFloors.forEach((floorName) => {
+          const isActive = floorName === activeFloor ? "show active" : "";
+
+          // Create Pane Wrapper
+          const pane = document.createElement("div");
+          pane.className = `tab-pane fade ${isActive}`;
+          pane.id = `content-${floorName}`;
+          pane.role = "tabpanel";
+
+          // Grid Container
+          const grid = document.createElement("div");
+          grid.className = "parking-grid";
+          grid.id = `grid-${floorName}`;
+
+          // Add cards
+          floors[floorName].sort().forEach((slotId) => {
+            grid.appendChild(createSlotCard(slotId, parkingData[slotId]));
+          });
+
+          pane.appendChild(grid);
+          floorsContainer.appendChild(pane);
+        });
+      }
+
+      function updateStats() {
+        const values = Object.values(parkingData);
+        document.getElementById("count-total").innerText = values.length;
+        document.getElementById("count-occupied").innerText = values.filter(
+          (x) => x.status === STATUS_OCCUPIED,
+        ).length;
+        document.getElementById("count-reserved").innerText = values.filter(
+          (x) => x.status === STATUS_RESERVED,
+        ).length;
+        document.getElementById("count-empty").innerText = values.filter(
+          (x) => x.status === STATUS_EMPTY,
+        ).length;
+      }
+
+      // Live Updates
+      socket.on("connect", () => {
+        document.getElementById("connection-status").innerHTML =
+          '<span class="badge bg-success bg-opacity-10 text-success border border-success">Live</span>';
+        fetchInitialState();
+      });
+
+      socket.on("parking_update", (msg) => {
+        if (parkingData[msg.slot_id]) {
+          parkingData[msg.slot_id].status = msg.status;
+          parkingData[msg.slot_id].last_updated = msg.updated_at;
+          renderLayout(); // Re-render to update UI and keep tab state
+          updateStats();
+        }
+      });
+
+      window.onload = fetchInitialState;
+    </script>
+  </body>
+</html>
